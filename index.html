@@ -429,6 +429,105 @@
                 <!-- ================================================================ -->
                 <div id="viewDash2" class="hidden space-y-6">
 
+                    <!-- ROW 0: Parameter Model & Simulasi + Prediksi Arus Kas + Prediksi Sisa Saldo per Akun -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+                        <section class="xl:col-span-4 bi-card p-5 space-y-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Parameter Model &amp; Simulasi</h3>
+                                    <p class="text-xs text-slate-500 mt-1">Atur metode prediksi dan skenario keuangan</p>
+                                </div>
+                                <span class="text-[10px] font-bold rounded-full px-3 py-1 bg-emerald-50 text-emerald-700">Adaptive BI</span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="simForecastMethod" class="text-xs font-semibold text-slate-700">1. Metode Prediksi (Forecasting)</label>
+                                <select id="simForecastMethod" onchange="updateSimulationParameters()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800">
+                                    <option value="ha">Historical Average (Rata-Rata Periode)</option>
+                                    <option value="sma">Simple Moving Average (2 Periode)</option>
+                                    <option value="wma" selected>Weighted Moving Average (WMA)</option>
+                                </select>
+                                <p id="simForecastFormula" class="text-[11px] text-slate-500 rounded-lg bg-slate-50 border border-slate-100 p-2">WMA: bobot 20%, 30%, dan 50% untuk tiga periode terakhir.</p>
+                            </div>
+                            <div class="space-y-1.5 pt-2 border-t border-slate-100">
+                                <label for="simScenario" class="text-xs font-semibold text-slate-700">2. Skenario Adaptive Anomali</label>
+                                <select id="simScenario" onchange="updateSimulationParameters()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800">
+                                    <option value="normal">Normal (Batas Aman Historis Standar)</option>
+                                    <option value="cut" selected>Pengeluaran Berkurang (Pangkas Belanja %)</option>
+                                    <option value="income">Pemasukan Bertambah (+Pendapatan Tambahan)</option>
+                                    <option value="target">Kunci Target Tabungan (Auto-Adaptive)</option>
+                                </select>
+                                <p id="simScenarioDescription" class="text-[11px] text-slate-500 rounded-lg bg-slate-50 border border-slate-100 p-2">Simulasi pengeluaran setelah dikurangi persentase pangkas belanja.</p>
+                            </div>
+                            <div class="space-y-2 pt-2 border-t border-slate-100">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label for="simCutPct" class="text-xs font-semibold text-slate-700">Pangkas Belanja (%)</label>
+                                    <strong id="simCutLabel" class="text-sm text-emerald-700">15%</strong>
+                                </div>
+                                <input id="simCutPct" type="range" min="0" max="50" step="1" value="15" oninput="updateSimulationParameters()" class="w-full" />
+                                <div class="grid grid-cols-4 gap-2">
+                                    <button type="button" onclick="setSimulationCut(0)" class="rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">0%</button>
+                                    <button type="button" onclick="setSimulationCut(10)" class="rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">10%</button>
+                                    <button type="button" onclick="setSimulationCut(15)" class="rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">15%</button>
+                                    <button type="button" onclick="setSimulationCut(25)" class="rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">25%</button>
+                                </div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="simExtraIncome" class="text-xs font-semibold text-slate-700">Tambahan Pemasukan / Bulan (Rp)</label>
+                                <input id="simExtraIncome" type="number" min="0" step="10000" value="0" oninput="updateSimulationParameters()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm" />
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="simTargetSavings" class="text-xs font-semibold text-slate-700">Target Tabungan (Rp / Bulan)</label>
+                                <input id="simTargetSavings" type="number" min="0" step="10000" value="560000" oninput="updateSimulationParameters()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm" />
+                            </div>
+                            <div id="simTargetEvaluation" class="rounded-xl border border-blue-200 bg-blue-50 p-3 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-bold text-slate-800">Evaluasi Target</span>
+                                    <strong id="simTargetBadge" class="rounded-full bg-slate-800 px-2.5 py-1 text-[10px] text-white">Menghitung...</strong>
+                                </div>
+                                <p id="simTargetEvaluationText" class="text-[11px] leading-relaxed text-slate-600">Hasil simulasi akan dibandingkan dengan target tabungan bulanan.</p>
+                            </div>
+                        </section>
+
+                        <section class="xl:col-span-4 bi-card p-5 flex flex-col">
+                            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Prediksi Arus Kas Bulan Depan</h3>
+                                    <p class="text-xs text-slate-500 mt-1">Hasil simulasi berdasarkan parameter yang dipilih</p>
+                                </div>
+                                <span class="text-[10px] font-bold rounded-full px-3 py-1 bg-blue-50 text-blue-700">Forecasting</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+                                <div class="rounded-2xl p-4 text-white" style="background:linear-gradient(135deg,#174f45,#287b68)">
+                                    <div class="text-[10px] font-bold tracking-wide text-emerald-100">PREDIKSI PEMASUKAN</div>
+                                    <div id="simPredIncome" class="text-2xl font-extrabold mt-2">Rp 0</div>
+                                    <div class="text-[11px] text-emerald-100 mt-1">Termasuk pemasukan tambahan</div>
+                                </div>
+                                <div class="rounded-2xl p-4 bg-slate-50 border border-slate-200">
+                                    <div class="text-[10px] font-bold tracking-wide text-slate-500">PREDIKSI PENGELUARAN</div>
+                                    <div id="simPredExpense" class="text-2xl font-extrabold mt-2 text-slate-900">Rp 0</div>
+                                    <div id="simScenarioNote" class="text-[11px] text-slate-500 mt-1">Skenario adaptif</div>
+                                </div>
+                            </div>
+                            <div class="mt-auto pt-5">
+                                <div class="flex items-center justify-between border-t border-slate-100 pt-4 gap-2">
+                                    <span class="text-sm font-semibold text-slate-600">Prediksi Sisa Arus Kas Bersih</span>
+                                    <strong id="simPredNet" class="text-xl font-extrabold text-emerald-700">Rp 0</strong>
+                                </div>
+                                <p id="simTargetStatus" class="text-xs text-slate-500 mt-2">Perkiraan dibandingkan dengan target tabungan.</p>
+                            </div>
+                        </section>
+
+                        <section class="xl:col-span-4 bi-card p-5">
+                            <div class="border-b border-slate-100 pb-3">
+                                <h3 class="text-base font-bold text-slate-900">Prediksi Sisa Saldo per Akun</h3>
+                                <p class="text-xs text-slate-500 mt-1">Proyeksi bulan depan berdasarkan metode pembayaran</p>
+                            </div>
+                            <div class="relative w-full h-[275px] mt-3">
+                                <canvas id="chartSimSaldoAkun"></canvas>
+                            </div>
+                        </section>
+                    </div>
+
                     <!-- ROW 1: Aktual Reference + Pemasukan (HA vs SMA vs WMA) + Pengeluaran (HA vs SMA vs WMA) + Prediksi Tabungan & Sisa Saldo -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
@@ -615,6 +714,25 @@
                         </div>
 
                     </div>
+
+                    <!-- Optimasi Tabungan Bulanan: Prediksi Awal vs Proyeksi Adaptif -->
+                    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 space-y-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Optimasi Tabungan Bulanan</h3>
+                                <p class="text-xs text-slate-500 mt-1">Prediksi Awal vs Proyeksi Adaptif berdasarkan simulasi penghematan</p>
+                            </div>
+                            <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">Simulasi Target</span>
+                        </div>
+                        <div class="relative h-[260px] sm:h-[300px]">
+                            <canvas id="chartOptimasiTabunganBulanan"></canvas>
+                        </div>
+                        <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
+                            <span><strong class="text-slate-900">Prediksi Awal:</strong> surplus berdasarkan metode prediksi terpilih.</span>
+                            <span><strong class="text-slate-900">Proyeksi Adaptif:</strong> hasil setelah skenario simulasi diterapkan.</span>
+                            <span id="optimasiBulananTargetInfo" class="font-semibold text-blue-700">Target tabungan: —</span>
+                        </div>
+                    </section>
 
                 </div>
 
@@ -810,6 +928,7 @@
         let rawTransactions = [];
         let selectedMonths = new Set();
         let targetTabungan = 560000;
+        let simulationParams = { method: 'wma', scenario: 'cut', cutPct: 15, extraIncome: 0, target: 560000 };
         let pangkasBelanjaPct = 16.40;
         let saldoMethodMode = 'HA'; // 'HA' or 'WMA'
         let katMethodMode = 'HA';   // 'HA' or 'WMA'
@@ -1688,6 +1807,33 @@
             return { ha, sma, wma };
         }
 
+        function setSimulationCut(value) {
+            const slider = document.getElementById('simCutPct');
+            if (!slider) return;
+            slider.value = value;
+            updateSimulationParameters();
+        }
+
+        function updateSimulationParameters() {
+            const methodEl = document.getElementById('simForecastMethod');
+            if (!methodEl) return;
+            simulationParams.method = methodEl.value;
+            simulationParams.scenario = document.getElementById('simScenario').value;
+            simulationParams.cutPct = Number(document.getElementById('simCutPct').value) || 0;
+            simulationParams.extraIncome = Math.max(0, Number(document.getElementById('simExtraIncome').value) || 0);
+            simulationParams.target = Math.max(0, Number(document.getElementById('simTargetSavings').value) || 0);
+            document.getElementById('simCutLabel').textContent = simulationParams.cutPct.toFixed(0) + '%';
+            const descriptions = {
+                normal: 'Menampilkan kondisi dasar berdasarkan data historis tanpa penghematan atau tambahan pemasukan.',
+                cut: 'Mengurangi prediksi pengeluaran sesuai persentase Pangkas Belanja yang dipilih.',
+                income: 'Menambahkan nominal pendapatan tambahan ke prediksi pemasukan bulanan.',
+                target: 'Menghitung pengurangan pengeluaran yang diperlukan agar target tabungan bulanan tercapai.'
+            };
+            const desc = document.getElementById('simScenarioDescription');
+            if (desc) desc.textContent = descriptions[simulationParams.scenario];
+            renderDashboard2();
+        }
+
         function renderDashboard2() {
             const sortedMonths = Array.from(new Set(rawTransactions.map(t => t.ym))).sort();
             const activeMonths = sortedMonths.filter(m => selectedMonths.has(m));
@@ -1710,6 +1856,86 @@
             const masukForecast = computeForecastModels(monthlyMasuk);
             const keluarForecast = computeForecastModels(monthlyKeluar);
             const tabungForecast = computeForecastModels(monthlyTabung);
+
+            // Parameter Model & Simulasi: prediksi arus kas bulan depan
+            const selectedForecast = simulationParams.method === 'ha' ? 'ha' : (simulationParams.method === 'sma' ? 'sma' : 'wma');
+            const methodName = simulationParams.method === 'ha' ? 'Historical Average' : (simulationParams.method === 'sma' ? 'Simple Moving Average' : 'Weighted Moving Average');
+            const extraIncomeApplied = simulationParams.scenario === 'income' ? simulationParams.extraIncome : 0;
+            const baseIncomeSimulation = masukForecast[selectedForecast] + extraIncomeApplied;
+            const baseExpenseSimulation = keluarForecast[selectedForecast];
+            let effectiveCutPct = simulationParams.scenario === 'cut' ? simulationParams.cutPct : 0;
+            if (simulationParams.scenario === 'target' && baseExpenseSimulation > 0) {
+                const requiredSaving = simulationParams.target - (baseIncomeSimulation - baseExpenseSimulation);
+                effectiveCutPct = Math.max(0, Math.min(100, (requiredSaving / baseExpenseSimulation) * 100));
+            }
+            const simulatedExpense = baseExpenseSimulation * (1 - effectiveCutPct / 100);
+            const simulatedNet = baseIncomeSimulation - simulatedExpense;
+            const simIncomeEl = document.getElementById('simPredIncome');
+            if (simIncomeEl) {
+                document.getElementById('simPredIncome').textContent = 'Rp ' + formatNumber(baseIncomeSimulation);
+                document.getElementById('simPredExpense').textContent = 'Rp ' + formatNumber(simulatedExpense);
+                document.getElementById('simPredNet').textContent = (simulatedNet < 0 ? '-Rp ' : 'Rp ') + formatNumber(Math.abs(simulatedNet));
+                document.getElementById('simPredNet').className = 'text-xl font-extrabold ' + (simulatedNet >= 0 ? 'text-emerald-700' : 'text-red-600');
+                const scenarioNotes = {
+                    normal: 'Kondisi dasar tanpa penyesuaian',
+                    cut: 'Setelah pengurangan belanja ' + simulationParams.cutPct + '%',
+                    income: 'Termasuk tambahan pemasukan Rp ' + formatNumber(extraIncomeApplied),
+                    target: 'Penghematan otomatis ' + effectiveCutPct.toFixed(1) + '% untuk mengejar target'
+                };
+                document.getElementById('simScenarioNote').textContent = scenarioNotes[simulationParams.scenario];
+                const targetGap = simulationParams.target - Math.max(0, simulatedNet);
+                const targetBadge = document.getElementById('simTargetBadge');
+                const targetText = document.getElementById('simTargetEvaluationText');
+                if (targetBadge && targetText) {
+                    const reached = targetGap <= 0;
+                    targetBadge.textContent = reached ? 'Target Tercapai' : 'Belum Tercapai';
+                    targetBadge.className = 'rounded-full px-2.5 py-1 text-[10px] text-white ' + (reached ? 'bg-emerald-700' : 'bg-slate-800');
+                    if (reached) {
+                        targetText.textContent = 'Proyeksi tabungan Rp ' + formatNumber(Math.max(0, simulatedNet)) + ' sudah memenuhi target Rp ' + formatNumber(simulationParams.target) + '.';
+                    } else if (simulationParams.scenario === 'target' && effectiveCutPct >= 100) {
+                        targetText.textContent = 'Target belum dapat dicapai hanya dengan mengurangi pengeluaran. Perlu tambahan pemasukan atau penyesuaian target.';
+                    } else {
+                        targetText.textContent = 'Proyeksi tabungan masih kurang Rp ' + formatNumber(targetGap) + ' dari target Rp ' + formatNumber(simulationParams.target) + '.';
+                    }
+                }
+                document.getElementById('simTargetStatus').textContent = targetGap <= 0
+                    ? 'Prediksi arus kas bersih sudah mencapai target tabungan.'
+                    : 'Prediksi arus kas bersih masih kurang Rp ' + formatNumber(targetGap) + ' dari target tabungan.';
+                document.getElementById('simForecastFormula').textContent = simulationParams.method === 'ha'
+                    ? 'HA: rata-rata seluruh periode yang dipilih.'
+                    : (simulationParams.method === 'sma' ? 'SMA-2: rata-rata dua periode terakhir.' : 'WMA: bobot 20%, 30%, dan 50% untuk tiga periode terakhir.');
+            }
+
+            // Prediksi sisa saldo per akun/metode pembayaran menggunakan model terpilih
+            const simulationMethods = ['ewallet', 'transfer', 'cash', 'Qris'];
+            const simulationLabels = ['E-wallet', 'Transfer', 'Cash', 'QRIS'];
+            const simulationBalances = simulationMethods.map(m => {
+                const monthlyNetByMethod = monthsToUse.map(ym => {
+                    const rows = rawTransactions.filter(t => t.ym === ym && t.metode.toLowerCase() === m.toLowerCase());
+                    const income = rows.filter(t => t.tipe === 'pemasukan').reduce((a, b) => a + b.nominal, 0);
+                    const expense = rows.filter(t => t.tipe === 'pengeluaran').reduce((a, b) => a + b.nominal, 0);
+                    return income - expense;
+                });
+                return computeForecastModels(monthlyNetByMethod)[selectedForecast];
+            });
+            const simChartCanvas = document.getElementById('chartSimSaldoAkun');
+            if (simChartCanvas) {
+                destroyChart('chartSimSaldoAkun');
+                charts['chartSimSaldoAkun'] = new Chart(simChartCanvas, {
+                    type: 'bar',
+                    data: { labels: simulationLabels, datasets: [{
+                        label: 'Prediksi sisa saldo', data: simulationBalances,
+                        backgroundColor: ['#3f806f', '#6b9e91', '#9ab9ae', '#c1d5cd'],
+                        borderRadius: 7, barThickness: 25
+                    }] },
+                    options: {
+                        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => 'Rp ' + formatNumber(c.raw) } },
+                            datalabels: { anchor: 'end', align: c => c.dataset.data[c.dataIndex] < 0 ? 'left' : 'right', color: '#334155', font: { size: 10, weight: '600' }, formatter: v => formatNumber(v) } },
+                        scales: { x: { grid: { color: '#edf2ef' }, ticks: { callback: v => formatCompactK(v), color: '#64748b' } }, y: { grid: { display: false }, ticks: { color: '#334155', font: { size: 11, weight: '600' } } } }
+                    }
+                });
+            }
 
             // Surplus bulanan berdasarkan masing-masing metode
             const surplusHA = masukForecast.ha - keluarForecast.ha;
@@ -1907,15 +2133,16 @@
             });
 
             // 5. Optimasi Tabungan & Estimasi Target Tercapai
-            const penghematanBulanan = keluarForecast.ha * (pangkasBelanjaPct / 100);
-            const proyeksiTabunganBulanan = Math.max(0, surplusHA + penghematanBulanan);
-            const estimasiBulan = proyeksiTabunganBulanan > 0 ? (targetTabungan / proyeksiTabunganBulanan) : 0;
+            const penghematanBulanan = Math.max(0, baseExpenseSimulation - simulatedExpense);
+            const proyeksiTabunganBulanan = Math.max(0, simulatedNet);
+            const targetTabunganSimulasi = simulationParams.target;
+            const estimasiBulan = proyeksiTabunganBulanan > 0 ? (targetTabunganSimulasi / proyeksiTabunganBulanan) : 0;
 
             document.getElementById('estimasiBulanTercapai').textContent =
                 proyeksiTabunganBulanan > 0 ? estimasiBulan.toFixed(1) + ' Bulan' : 'Belum Tercapai';
-            document.getElementById('estimasiTargetInfo').textContent = 'Target: Rp ' + formatNumber(targetTabungan);
+            document.getElementById('estimasiTargetInfo').textContent = 'Target: Rp ' + formatNumber(targetTabunganSimulasi);
             document.getElementById('optimasiTabunganSubtitle').textContent =
-                'Pangkas ' + pangkasBelanjaPct.toFixed(1) + '% (+Rp ' + formatNumber(penghematanBulanan) + '/bln) | Simulasi Capaian Target';
+                'Skenario ' + simulationParams.scenario + ' | Penghematan Rp ' + formatNumber(penghematanBulanan) + '/bln | Simulasi Capaian Target';
 
             destroyChart('chartOptimasiTabungan');
             charts['chartOptimasiTabungan'] = new Chart(document.getElementById('chartOptimasiTabungan'), {
@@ -1923,7 +2150,7 @@
                 data: {
                     labels: ['Proyeksi Tabungan/Bln', 'Target Tabungan'],
                     datasets: [{
-                        data: [proyeksiTabunganBulanan, targetTabungan],
+                        data: [proyeksiTabunganBulanan, targetTabunganSimulasi],
                         backgroundColor: ['#4e79a7', '#e15759'],
                         borderRadius: 2,
                         barPercentage: 0.65
@@ -1950,6 +2177,80 @@
                         y: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#334155' } }
                     }
                 }
+            });
+
+            // 5b. Optimasi Tabungan Bulanan: Prediksi Awal vs Proyeksi Adaptif
+            // Prediksi awal memakai surplus HA; proyeksi adaptif menambahkan potensi
+            // penghematan dari persentase Pangkas Belanja yang dipilih pengguna.
+            const prediksiAwalTabungan = Math.max(0, masukForecast[selectedForecast] - keluarForecast[selectedForecast]);
+            const proyeksiAdaptifTabungan = proyeksiTabunganBulanan;
+            document.getElementById('optimasiBulananTargetInfo').textContent =
+                'Target tabungan: Rp ' + formatNumber(simulationParams.target);
+            destroyChart('chartOptimasiTabunganBulanan');
+            charts['chartOptimasiTabunganBulanan'] = new Chart(document.getElementById('chartOptimasiTabunganBulanan'), {
+                type: 'bar',
+                data: {
+                    labels: ['Prediksi Awal', 'Proyeksi Adaptif'],
+                    datasets: [{
+                        data: [prediksiAwalTabungan, proyeksiAdaptifTabungan],
+                        backgroundColor: ['#60a5fa', '#93c5fd'],
+                        borderColor: ['#3b82f6', '#60a5fa'],
+                        borderWidth: 1,
+                        borderRadius: 7,
+                        barThickness: 46
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { top: 24, right: 52, bottom: 4 } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: context => 'Rp ' + formatNumber(context.raw) } },
+                        datalabels: {
+                            anchor: 'end', align: 'right', offset: 5, clamp: true,
+                            color: '#1e293b', font: { size: 11, weight: '700' },
+                            formatter: value => formatNumber(value)
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            suggestedMax: Math.max(simulationParams.target, prediksiAwalTabungan, proyeksiAdaptifTabungan, 1) * 1.22,
+                            grid: { color: '#e8eef5' },
+                            ticks: { color: '#64748b', callback: value => formatCompactK(value) }
+                        },
+                        y: { grid: { display: false }, ticks: { color: '#334155', font: { size: 11, weight: '600' } } }
+                    }
+                },
+                plugins: [{
+                    id: 'tabunganTargetMarker',
+                    afterDatasetsDraw(chart) {
+                        const xScale = chart.scales.x;
+                        const area = chart.chartArea;
+                        if (!xScale || !area || targetTabungan <= 0) return;
+                        const x = xScale.getPixelForValue(targetTabungan);
+                        if (x < area.left || x > area.right) return;
+                        const ctx = chart.ctx;
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.setLineDash([6, 5]);
+                        ctx.lineWidth = 2;
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.moveTo(x, area.top);
+                        ctx.lineTo(x, area.bottom);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                        ctx.fillStyle = '#dbeafe';
+                        ctx.fillRect(Math.min(x + 5, area.right - 112), area.top + 5, 108, 20);
+                        ctx.fillStyle = '#1e3a8a';
+                        ctx.font = '600 10px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Target: ' + formatNumber(targetTabungan), Math.min(x + 59, area.right - 58), area.top + 19);
+                        ctx.restore();
+                    }
+                }]
             });
 
             // 6. Adaptive Anomali & Moving Average Harian (Day 1..30)
