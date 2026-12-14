@@ -58,12 +58,91 @@
         input[type="range"] {
             accent-color: #0f172a;
         }
+
+
+        /* ===== REDESIGN: TOP NAVIGATION, NO LEFT SIDEBAR ===== */
+        body { display:block !important; background:#f4f7f6 !important; color:#172b2a !important; }
+        #sidebar {
+            position:relative !important; inset:auto !important; transform:none !important;
+            width:100% !important; min-width:0 !important; height:auto !important;
+            display:flex !important; flex-direction:row !important; align-items:center !important;
+            justify-content:space-between !important; background:#ffffff !important;
+            border:0 !important; border-bottom:1px solid #dce8e4 !important;
+            box-shadow:0 5px 18px rgba(25,55,48,.045) !important; z-index:20 !important;
+        }
+        #sidebar > .p-4.space-y-6 {
+            width:100% !important; padding:14px clamp(16px,3vw,42px) !important;
+            display:flex !important; flex-direction:row !important; align-items:center !important;
+            justify-content:space-between !important; gap:22px !important;
+        }
+        #sidebar > .p-4.space-y-6 > div { margin:0 !important; }
+        #sidebar > .p-4.space-y-6 > div:first-of-type { display:flex !important; align-items:center !important; gap:16px !important; }
+        #sidebar > .p-4.space-y-6 > div:first-of-type > div:first-child,
+        #sidebar > .p-4.space-y-6 > div:nth-of-type(2) > div:first-child { display:none !important; }
+        #sidebar nav { display:flex !important; flex-direction:row !important; gap:8px !important; }
+        #sidebar nav button, #sidebar button[onclick="openUploadModal()"] {
+            width:auto !important; min-width:max-content !important; border-radius:12px !important;
+            padding:10px 15px !important; background:#f3f7f5 !important; color:#35534b !important;
+            border:1px solid #e3ece8 !important; box-shadow:none !important;
+        }
+        #sidebar nav button.bg-\[\#0f172a\] { background:#174f45 !important; color:#fff !important; border-color:#174f45 !important; }
+        #sidebar nav button.bg-\[\#0f172a\] #navDash1Sub { color:#d4e8e1 !important; }
+        #sidebar nav button > svg, #sidebar button[onclick="openUploadModal()"] > svg { width:18px !important; height:18px !important; }
+        #sidebar > .p-4.space-y-6 > div:nth-of-type(2) { display:flex !important; align-items:center !important; gap:12px !important; }
+        #sidebar > .p-4.space-y-6 > div:nth-of-type(2) button[onclick="openUploadModal()"] { margin:0 !important; }
+        #sidebar > .p-4.space-y-6 > div:nth-of-type(2) > div:last-child { margin:0 !important; padding:8px 12px !important; min-width:190px !important; border-radius:12px !important; }
+        #sidebar > .border-t { display:none !important; }
+        #sidebarBackdrop, .md\:hidden { }
+        #sidebarBackdrop { display:none !important; }
+        body > .md\:hidden { display:none !important; }
+        .md\:flex { display:flex !important; }
+        body > div.flex-1 { display:flex !important; min-height:calc(100vh - 70px) !important; }
+        header.hidden.md\:flex {
+            display:flex !important; position:relative !important; top:auto !important;
+            padding:17px clamp(16px,3vw,42px) !important; background:transparent !important;
+            border:0 !important; z-index:1 !important;
+        }
+        header.hidden.md\:flex #desktopBreadcrumb { color:#648078 !important; }
+        main { max-width:1600px !important; padding:8px clamp(14px,3vw,42px) 38px !important; }
+        main > .bg-white {
+            background:transparent !important; border:0 !important; box-shadow:none !important;
+            padding:0 !important; border-radius:0 !important;
+        }
+        #viewDash1, #viewDash2 { gap:22px !important; }
+        #viewDash1 > .grid, #viewDash2 > .grid { gap:22px !important; }
+        #viewDash1 .bi-card, #viewDash2 .bi-card,
+        #viewDash1 .border.border-slate-200.rounded-md,
+        #viewDash2 .border.border-slate-200.rounded-md {
+            border:1px solid #e1ebe6 !important; border-radius:16px !important;
+            box-shadow:0 8px 24px rgba(30,70,58,.045) !important; background:#fff !important;
+        }
+        #viewDash1 .text-xs.font-semibold, #viewDash2 .text-xs.font-semibold { color:#29483f !important; }
+        #viewDash1 .border-t, #viewDash2 .border-t { border-color:#e5eeea !important; }
+        #viewDash1 #viewDash1 .bg-green-700 { background:#176b58 !important; }
+        input[type="number"] { border-radius:10px !important; border-color:#cbdcd4 !important; padding:10px 12px !important; }
+        button { transition:all .18s ease; }
+        canvas { max-width:100%; }
+        @media (max-width:850px) {
+            #sidebar > .p-4.space-y-6 { align-items:flex-start !important; flex-direction:column !important; gap:10px !important; }
+            #sidebar > .p-4.space-y-6 > div:first-of-type { width:100% !important; }
+            #sidebar > .p-4.space-y-6 > div:nth-of-type(2) { width:100% !important; flex-wrap:wrap !important; }
+            #sidebar nav { flex-wrap:wrap !important; }
+            #sidebar > .p-4.space-y-6 > div:nth-of-type(2) > div:last-child { display:none !important; }
+            header.hidden.md\:flex { padding:15px 18px !important; }
+            main { padding:5px 14px 28px !important; }
+        }
+        @media (max-width:520px) {
+            #sidebar nav button, #sidebar button[onclick="openUploadModal()"] { padding:9px 11px !important; }
+            #sidebar nav button > div div:first-child { font-size:11px !important; }
+            #sidebar nav button > div div:last-child { font-size:10px !important; }
+        }
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col md:flex-row antialiased">
 
     <!-- MOBILE HEADER -->
-    <div class="md:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+    <div class="hidden">
         <div class="flex items-center gap-2">
             <span class="font-bold text-slate-900 text-sm">Financial Analytics</span>
             <span class="text-slate-400">/</span>
